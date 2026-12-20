@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product Roadmap Database</title>
+<meta name="claude:search" content="A Notion-style database table of product roadmap tasks with status and priority tags, animated progress bars, search, filters, sortable columns and a live clock. Due dates are computed from today's date. Resembles a Notion or Airtable table view.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--fg:#37352f;--mut:#8a877f;--line:#e9e9e7;--hov:#f7f6f3;--acc:#2383e2;
+--todo:#e3e2e0;--todot:#32302c;--prog:#d3e5ef;--progt:#183347;--rev:#fdecc8;--revt:#402c1b;--done:#dbeddb;--donet:#1c3829;
+--hi:#ffe2dd;--hit:#5d1715;--mid:#fadec9;--midt:#49290e;--lo:#e8deee;--lot:#412454;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191919;--fg:#e6e6e4;--mut:#9b9a97;--line:#2f2f2f;--hov:#252525;--todo:#373737;--todot:#e6e6e4;--prog:#1f3a4d;--progt:#a8d4f0;--rev:#4a3a1a;--revt:#f5d98a;--done:#1f3b2b;--donet:#9bd8b0;--hi:#4d2420;--hit:#ffb4aa;--mid:#4a3020;--midt:#f4bf91;--lo:#3a2a47;--lot:#d7b8ec}}
+:root[data-theme="dark"]{--bg:#191919;--fg:#e6e6e4;--mut:#9b9a97;--line:#2f2f2f;--hov:#252525;--todo:#373737;--todot:#e6e6e4;--prog:#1f3a4d;--progt:#a8d4f0;--rev:#4a3a1a;--revt:#f5d98a;--done:#1f3b2b;--donet:#9bd8b0;--hi:#4d2420;--hit:#ffb4aa;--mid:#4a3020;--midt:#f4bf91;--lo:#3a2a47;--lot:#d7b8ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:40px 20px 60px;animation:up .6s ease both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{font-size:34px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sub{color:var(--mut);display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.live{display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#2ea44f;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,164,79,.6)}100%{box-shadow:0 0 0 9px rgba(46,164,79,0)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;transition:.2s}
+.stat:hover{background:var(--hov);transform:translateY(-2px)}
+.stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:4px}
+.chip{border:1px solid var(--line);background:none;color:var(--fg);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit;transition:.15s}
+.chip:hover{background:var(--hov)}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+input.s{margin-left:auto;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:6px 10px;font:inherit;min-width:180px}
+input.s:focus{outline:2px solid var(--acc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th{font-weight:500;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}
+th:hover{background:var(--hov)}th .ar{opacity:.6;margin-left:4px}
+td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr{animation:row .45s ease both;transition:background .15s}
+tbody tr:hover{background:var(--hov)}
+@keyframes row{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:12.5px;font-weight:500;cursor:pointer;transition:transform .15s}
+.tag:hover{transform:scale(1.07)}
+.s-Not-started{background:var(--todo);color:var(--todot)}.s-In-progress{background:var(--prog);color:var(--progt)}
+.s-In-review{background:var(--rev);color:var(--revt)}.s-Done{background:var(--done);color:var(--donet)}
+.p-High{background:var(--hi);color:var(--hit)}.p-Medium{background:var(--mid);color:var(--midt)}.p-Low{background:var(--lo);color:var(--lot)}
+.who{display:inline-flex;align-items:center;gap:7px}
+.av{width:22px;height:22px;border-radius:50%;color:#fff;font-size:11px;display:grid;place-items:center;font-weight:600}
+.pg{display:flex;align-items:center;gap:8px;min-width:130px}
+.pt{flex:1;height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.pf{height:100%;width:0;background:var(--acc);border-radius:4px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.pf.full{background:#2ea44f}
+.due.late{color:#e03e3e;font-weight:600}.rel{color:var(--mut);font-size:12px;margin-left:6px}
+.title{font-weight:500}.upd{color:var(--mut);font-size:12.5px}
+tr.flash td{animation:fl 1.3s ease-out}
+@keyframes fl{0%{background:rgba(35,131,226,.3)}100%{background:transparent}}
+.stat b{animation:pop .5s ease}@keyframes pop{0%{transform:scale(1.25);color:var(--acc)}100%{transform:none}}
+.feed{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:14px;min-height:38px;display:flex;align-items:center;gap:8px;color:var(--mut)}
+.feed.in{animation:slide .45s ease}@keyframes slide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.feed b{color:var(--fg);font-variant-numeric:tabular-nums}
+table{min-width:1000px!important}.empty{padding:30px;text-align:center;color:var(--mut)}
+.add{margin-top:8px;color:var(--mut);background:none;border:0;cursor:pointer;font:inherit;padding:8px 10px;border-radius:6px;width:100%;text-align:left}
+.add:hover{background:var(--hov)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🗂️ Product Roadmap</h1>
+  <div class="sub"><span class="live"><i class="dot"></i>Live</span><span id="clock"></span><span id="sync"></span><button class="chip" id="pause">⏸ Pause live</button></div>
+  <div class="feed" id="feed">Waiting for updates…</div>
+  <div class="stats" id="stats"></div>
+  <div class="bar" id="filters"></div>
+  <div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+  <div class="empty" id="empty" hidden>No matching rows</div>
+  <button class="add" id="add">+ New row</button>
+</div>
+<script>
+var DAY=864e5, today=new Date(); today.setHours(0,0,0,0);
+function d(n){return new Date(today.getTime()+n*DAY)}
+var COL=["#2383e2","#9065b0","#d9730d","#0f7b6c","#e03e3e","#ad1a72"];
+var rows=[
+ {t:"Launch onboarding redesign",s:"In progress",p:"High",o:"Aarav Sharma",d:d(5),g:68,tg:"Design"},
+ {t:"Migrate auth to OAuth 2.1",s:"In review",p:"High",o:"Meera Iyer",d:d(2),g:90,tg:"Backend"},
+ {t:"Mobile push notifications",s:"In progress",p:"Medium",o:"Rohan Das",d:d(12),g:45,tg:"Mobile"},
+ {t:"Q1 pricing experiment",s:"Not started",p:"Medium",o:"Priya Nair",d:d(21),g:0,tg:"Growth"},
+ {t:"Fix checkout latency",s:"Done",p:"High",o:"Karan Mehta",d:d(-3),g:100,tg:"Backend"},
+ {t:"Customer interview synthesis",s:"In progress",p:"Low",o:"Sneha Roy",d:d(8),g:30,tg:"Research"},
+ {t:"Accessibility audit (WCAG 2.2)",s:"In review",p:"Medium",o:"Aarav Sharma",d:d(-1),g:85,tg:"Design"},
+ {t:"Public API v2 documentation",s:"Not started",p:"Low",o:"Meera Iyer",d:d(30),g:0,tg:"Docs"},
+ {t:"Dashboard performance pass",s:"In progress",p:"High",o:"Rohan Das",d:d(4),g:55,tg:"Frontend"},
+ {t:"Referral programme launch",s:"Done",p:"Medium",o:"Priya Nair",d:d(-9),g:100,tg:"Growth"},
+ {t:"Dark mode for web app",s:"In progress",p:"Medium",o:"Sneha Roy",d:d(9),g:40,tg:"Frontend"},
+ {t:"SOC 2 evidence collection",s:"In progress",p:"High",o:"Karan Mehta",d:d(14),g:35,tg:"Security"},
+ {t:"Search relevance tuning",s:"In review",p:"High",o:"Meera Iyer",d:d(3),g:88,tg:"Backend"},
+ {t:"Email digest templates",s:"Not started",p:"Low",o:"Priya Nair",d:d(25),g:0,tg:"Growth"},
+ {t:"iOS widget prototype",s:"In progress",p:"Medium",o:"Rohan Das",d:d(16),g:25,tg:"Mobile"},
+ {t:"Design system v3 tokens",s:"In progress",p:"Medium",o:"Aarav Sharma",d:d(11),g:60,tg:"Design"},
+ {t:"Database index optimisation",s:"In review",p:"High",o:"Karan Mehta",d:d(1),g:92,tg:"Backend"},
+ {t:"Help centre restructure",s:"Not started",p:"Low",o:"Sneha Roy",d:d(35),g:0,tg:"Docs"},
+ {t:"A/B test: signup form",s:"In progress",p:"Medium",o:"Priya Nair",d:d(6),g:52,tg:"Growth"},
+ {t:"Rate limiting for public API",s:"Not started",p:"High",o:"Meera Iyer",d:d(10),g:0,tg:"Security"},
+ {t:"Usability tests: billing",s:"Done",p:"Medium",o:"Sneha Roy",d:d(-6),g:100,tg:"Research"},
+ {t:"CI pipeline speed-up",s:"In progress",p:"Medium",o:"Karan Mehta",d:d(7),g:70,tg:"DevOps"},
+ {t:"Android offline mode",s:"Not started",p:"High",o:"Rohan Das",d:d(28),g:0,tg:"Mobile"},
+ {t:"Brand refresh landing page",s:"In review",p:"Medium",o:"Aarav Sharma",d:d(-2),g:80,tg:"Design"},
+ {t:"Data warehouse migration",s:"In progress",p:"High",o:"Meera Iyer",d:d(20),g:33,tg:"Data"},
+ {t:"Churn prediction dashboard",s:"Not started",p:"Medium",o:"Priya Nair",d:d(32),g:0,tg:"Data"},
+ {t:"Localisation: Hindi and Bengali",s:"In progress",p:"Low",o:"Sneha Roy",d:d(18),g:20,tg:"Frontend"},
+ {t:"Incident response runbook",s:"Done",p:"Medium",o:"Karan Mehta",d:d(-12),g:100,tg:"DevOps"},
+ {t:"Webhooks retry logic",s:"In progress",p:"Medium",o:"Rohan Das",d:d(13),g:48,tg:"Backend"},
+ {t:"Partner integration: Slack",s:"In review",p:"High",o:"Meera Iyer",d:d(4),g:86,tg:"Backend"},
+ {t:"Annual user survey",s:"Not started",p:"Low",o:"Sneha Roy",d:d(40),g:0,tg:"Research"},
+ {t:"Cost audit: cloud spend",s:"In progress",p:"High",o:"Karan Mehta",d:d(15),g:58,tg:"DevOps"},
+ {t:"In-app tutorials",s:"In progress",p:"Medium",o:"Aarav Sharma",d:d(22),g:15,tg:"Design"},
+ {t:"Release notes automation",s:"Done",p:"Low",o:"Priya Nair",d:d(-4),g:100,tg:"Docs"}
+];
+rows.forEach(function(x,i){x.u=Date.now()-(i*7+3)*1000});
+var STAT=["Not started","In progress","In review","Done"], PRI={High:0,Medium:1,Low:2};
+var cols=[["t","Task"],["s","Status"],["p","Priority"],["o","Owner"],["tg","Team"],["d","Due"],["g","Progress"],["u","Updated"]];
+var sortK=null, asc=true, flt="All", q="";
+var $=function(i){return document.getElementById(i)};
+function cls(s){return s.replace(/ /g,"-")}
+function rel(dt){var n=Math.round((dt-today)/DAY);return n===0?"today":n>0?"in "+n+"d":Math.abs(n)+"d ago"}
+function fmt(dt){return dt.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})}
+function hue(n){var h=0;for(var i=0;i<n.length;i++)h+=n.charCodeAt(i);return COL[h%COL.length]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function view(){
+  var r=rows.filter(function(x){return (flt==="All"||x.s===flt)&&(x.t+x.o+x.tg).toLowerCase().indexOf(q)>-1});
+  if(sortK)r=r.slice().sort(function(a,b){var A=a[sortK],B=b[sortK];if(sortK==="p"){A=PRI[A];B=PRI[B]}
+    if(A<B)return asc?-1:1;if(A>B)return asc?1:-1;return 0});
+  return r}
+function render(){
+  $("head").innerHTML="<tr>"+cols.map(function(c){return '<th data-k="'+c[0]+'">'+c[1]+(sortK===c[0]?'<span class="ar">'+(asc?"↑":"↓")+"</span>":"")+"</th>"}).join("")+"</tr>";
+  var r=view();
+  $("empty").hidden=r.length>0;
+  $("body").innerHTML=r.map(function(x,i){
+    var late=x.s!=="Done"&&x.d<today;
+    return '<tr data-r="'+rows.indexOf(x)+'" style="animation-delay:'+Math.min(i*30,600)+'ms"><td class="title">'+esc(x.t)+'</td>'+
+    '<td><span class="tag s-'+cls(x.s)+'" data-id="'+rows.indexOf(x)+'" title="Click to change status">'+x.s+'</span></td>'+
+    '<td><span class="tag p-'+x.p+'">'+x.p+'</span></td>'+
+    '<td><span class="who"><span class="av" style="background:'+hue(x.o)+'">'+x.o.split(" ").map(function(w){return w[0]}).join("")+'</span>'+esc(x.o)+'</span></td>'+
+    '<td>'+esc(x.tg)+'</td>'+
+    '<td class="due'+(late?" late":"")+'">'+fmt(x.d)+'<span class="rel">'+rel(x.d)+'</span></td>'+
+    '<td><div class="pg"><div class="pt"><div class="pf'+(x.g===100?" full":"")+'" data-w="'+x.g+'"></div></div><span>'+x.g+'%</span></div></td><td class="upd" data-ts="'+x.u+'"></td></tr>'}).join("");
+  requestAnimationFrame(function(){setTimeout(function(){
+    [].forEach.call(document.querySelectorAll(".pf"),function(b){b.style.width=b.dataset.w+"%"})},60)});
+  stats();
+}
+function stats(){
+  var n=rows.length,dn=rows.filter(function(x){return x.s==="Done"}).length,
+  od=rows.filter(function(x){return x.s!=="Done"&&x.d<today}).length,
+  av=Math.round(rows.reduce(function(a,x){return a+x.g},0)/n);
+  var s=[["Total tasks",n],["Completed",dn],["Overdue",od],["Avg progress",av+"%"]];
+  $("stats").innerHTML=s.map(function(a){return '<div class="stat"><b>'+a[1]+"</b><span>"+a[0]+"</span></div>"}).join("")}
+function filters(){
+  $("filters").innerHTML=["All"].concat(STAT).map(function(s){return '<button class="chip'+(flt===s?" on":"")+'" data-f="'+s+'">'+s+"</button>"}).join("")+
+  '<input class="s" id="q" placeholder="Search…" value="'+esc(q)+'">'}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.dataset.f){flt=t.dataset.f;filters();bindQ();render()}
+  else if(t.closest&&t.closest("th")){var k=t.closest("th").dataset.k;asc=sortK===k?!asc:true;sortK=k;render()}
+  else if(t.dataset.id){var x=rows[+t.dataset.id];x.s=STAT[(STAT.indexOf(x.s)+1)%4];
+    if(x.s==="Done")x.g=100;else if(x.g===100)x.g=80;render()}
+});
+function bindQ(){var i=$("q");i.addEventListener("input",function(){q=i.value.toLowerCase();render()});}
+$("add").addEventListener("click",function(){
+  rows.unshift({t:"New task",s:"Not started",p:"Medium",o:"Unassigned",d:d(7),g:0,tg:"General",u:Date.now()});sortK=null;render()});
+function tick(){var n=new Date();
+  $("clock").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · "+n.toLocaleTimeString();
+  $("sync").textContent="Simulated live feed";
+  [].forEach.call(document.querySelectorAll(".upd"),function(c){var s=Math.max(0,Math.round((Date.now()-c.dataset.ts)/1000));c.textContent=s<5?"just now":s<60?s+"s ago":Math.floor(s/60)+"m ago"})}
+var paused=false;
+function flash(el){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}
+function feed(m){var f=$("feed");f.innerHTML='<span class="live"><i class="dot"></i></span><b>'+new Date().toLocaleTimeString()+'</b><span>'+esc(m)+'</span>';f.classList.remove("in");void f.offsetWidth;f.classList.add("in")}
+function patch(x){
+  var tr=document.querySelector('tr[data-r="'+rows.indexOf(x)+'"]');if(!tr)return;
+  var c=tr.children,st=c[1].firstChild,pr=c[2].firstChild,pf=tr.querySelector(".pf");
+  st.className="tag s-"+cls(x.s);st.textContent=x.s;pr.className="tag p-"+x.p;pr.textContent=x.p;
+  pf.style.width=x.g+"%";pf.className="pf"+(x.g===100?" full":"");tr.querySelector(".pg span").textContent=x.g+"%";
+  var late=x.s!=="Done"&&x.d<today;c[5].className="due"+(late?" late":"");c[5].innerHTML=fmt(x.d)+'<span class="rel">'+rel(x.d)+'</span>';
+  tr.querySelector(".upd").dataset.ts=x.u;flash(tr)}
+function live(){
+  if(paused)return;
+  var act=rows.filter(function(x){return x.s!=="Done"});if(!act.length)return;
+  var n=1+Math.floor(Math.random()*3);
+  for(var k=0;k<n;k++){
+    var x=act[Math.floor(Math.random()*act.length)],r=Math.random(),m;
+    if(x.s==="Not started"){x.s="In progress";x.g=5;m=x.t+" started"}
+    else if(r<.72){x.g=Math.min(100,x.g+1+Math.floor(Math.random()*6));m=x.t+" progress → "+x.g+"%";
+      if(x.g>=90&&x.s==="In progress"){x.s="In review";m=x.t+" moved to In review"}
+      if(x.g===100){x.s="Done";m=x.t+" completed ✓"}}
+    else if(r<.87){x.p=["High","Medium","Low"][Math.floor(Math.random()*3)];m=x.t+" priority → "+x.p}
+    else{x.d=new Date(x.d.getTime()+DAY);m=x.t+" due date pushed by 1 day"}
+    x.u=Date.now();patch(x);feed(m)}
+  stats()}
+$("pause").addEventListener("click",function(){paused=!paused;this.textContent=paused?"▶ Resume live":"⏸ Pause live";$("sync").textContent=paused?"Paused":"Simulated live feed"});
+setInterval(live,1600);
+setInterval(tick,1000);tick();filters();bindQ();render();
+</script>
+</body>
+</html>
